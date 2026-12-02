@@ -1,7 +1,7 @@
 # *S. aureus* AMR library evidence
 
-Updated: 2026-12-01
-Applies to: final reviewed `1280.toml` (131 mechanisms; 49 reference targets).
+Updated: 2026-12-02
+Applies to: final reviewed `1280.toml` (104 mechanisms, 44 reference targets).
 
 Validation support names test sets with relevant measured phenotypes. Main
 cohorts comprise CABBAGE, its Cambridge subset and Saudi Arabia; literature
@@ -9,10 +9,6 @@ controls are the added VRSA, LGA251, R38, DAP and LNZ records. These are
 carrier associations, not proof of standalone causality. Empty cells mean
 no qualifying support was identified. No future proposals are included.
 R means resistant; CLI induction modifiers remain as encoded in the library.
-Full counts and co-mechanisms are in the [benchmark evidence](1280-benchmark-rule-evidence.md);
-sources and methods are in the [evaluation log](1280-evaluation-log.md).
-
-Source candidates not imported are listed in the [exclusion log](1280-excluded-log.md).
 
 ## Supported rules retained in the library
 
@@ -33,6 +29,7 @@ Source candidates not imported are listed in the [exclusion log](1280-excluded-l
 | CIP + MFX | `grlA S80Y + gyrA S84L` → R | CIP: Main cohorts; MFX: Main cohorts | [11181385](https://pubmed.ncbi.nlm.nih.gov/11181385/); [19029326](https://pubmed.ncbi.nlm.nih.gov/19029326/) | observed pair; no arbitrary cross-product of QRDR variants. CIP: 171 R/0 I/1 S; MFX: 30 R/10 I/2 S. |
 | CLI | `ermA + ermA_SDS` → R | CLI: Main cohorts |  | Expert-reviewed regulatory rule retained; induction context matters. CLI: 488 R/0 I/36 S. |
 | DAP | `mprF T345A` → R | DAP: Literature controls | [30563904](https://pubmed.ncbi.nlm.nih.gov/30563904/); [16723576](https://pubmed.ncbi.nlm.nih.gov/16723576/); [Weber et al., Figure 3](https://doi.org/10.3389/fmicb.2021.639660) | Functional support plus three DAP-R carriers; other genomic changes remain possible confounders. |
+| DAP + VAN | `rpoB A621E` → R |  | [Cui et al., Table 2](https://pmc.ncbi.nlm.nih.gov/articles/PMC2981288/), [EUCAST v16.1](https://www.eucast.org/fileadmin/eucast/pdf/breakpoints/v_16.1_Breakpoint_Tables.pdf) | Allelic replacement raised the daptomycin Etest MIC from 0.25 to 1.5 mg/L and the vancomycin MIC from 0.25 to 3 mg/L. The study found heteroresistance. The vancomycin assignment is retained on this evidence pending broth microdilution confirmation. |
 | ERY | `erm33` → R |  | [25824234](https://pubmed.ncbi.nlm.nih.gov/25824234/); [12384375](https://pubmed.ncbi.nlm.nih.gov/12384375/) | native ST63 ERY-resistant isolate plus expression evidence; susceptible carrier also reported |
 | ERY | `ermA` → R | ERY: Main cohorts | [24501024](https://pubmed.ncbi.nlm.nih.gov/24501024/); [3004956](https://pubmed.ncbi.nlm.nih.gov/3004956/) | active ermA supported; regulatory defects matter. ERY: 580 R/1 I/15 S. |
 | ERY | `ermB` → R | ERY: Main cohorts | [24501024](https://pubmed.ncbi.nlm.nih.gov/24501024/) | active ermB mechanism supported. ERY: 7 R/0 I/1 S. |
@@ -80,8 +77,9 @@ Source candidates not imported are listed in the [exclusion log](1280-excluded-l
 | LNZ | `rplC G155R` → R | LNZ: Literature controls | [2025 selection study, Table 1](https://doi.org/10.1093/jacamr/dlaf108) | Three selected mutants, LNZ MIC8 mg/L; same parental background. |
 | LNZ | `rplC G155R + M169L` → R |  | [19752277](https://pubmed.ncbi.nlm.nih.gov/19752277/) | Complete published resistant genotype; M169L alone is not established. |
 | MET | `mecC` → R | FOX: Main cohorts | [21641281](https://pubmed.ncbi.nlm.nih.gov/21641281/); [26392513](https://pubmed.ncbi.nlm.nih.gov/26392513/) | native MRSA and functional evidence. |
-| MET + PEN | `mecA` → R | MET: Main cohorts; PEN: Main cohorts; FOX: Main cohorts; OXA: Main cohorts; FOX_SCREEN: Main cohorts | [32706832](https://pubmed.ncbi.nlm.nih.gov/32706832/); [24501024](https://pubmed.ncbi.nlm.nih.gov/24501024/) | established mecA marker; expression affects phenotype. MET: 1444 R/0 I/4 S; PEN: 1284 R/1 I/6 S; FOX: 1071 R/0 I/96 S; OXA: 1065 R/1 I/59 S; FOX_SCREEN: 496 R/0 I/8 S. |
-| MUP | `ileS-1 V588F` → R | MUP: Main cohorts | [15504866](https://pubmed.ncbi.nlm.nih.gov/15504866/) | Retain R by curator decision despite mixed R/I/S and low-/high-level endpoint differences. MUP: 23 R/10 I/12 S. |
+| MET + PEN | `mecA` → R | MET: Main cohorts; PEN: Main cohorts; FOX: Main cohorts; OXA: Main cohorts | [32706832](https://pubmed.ncbi.nlm.nih.gov/32706832/); [24501024](https://pubmed.ncbi.nlm.nih.gov/24501024/) | established mecA marker; expression affects phenotype. MET: 1444 R/0 I/4 S; PEN: 1284 R/1 I/6 S; FOX: 1071 R/0 I/96 S; OXA: 1065 R/1 I/59 S; |
+| MUP | `ileS-1 G593V` → R |  | [Hurdle et al., Table 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC525403/), [Lee et al., Table 2](https://pmc.ncbi.nlm.nih.gov/articles/PMC4187773/), [EUCAST v16.1, topical agents note 2](https://www.eucast.org/fileadmin/eucast/pdf/breakpoints/v_16.1_Breakpoint_Tables.pdf#page=122) | Retained for nasal decolonisation (R >1 mg/L). Single mutants had mupirocin MICs of 1 and 2 mg/L. A separate isolate reached 4 mg/L after acquiring G593V. The MIC of 1 mg/L shows variation at the breakpoint. EUCAST uses R >256 mg/L for short-term suppression. |
+| MUP | `ileS-1 V588F` → R | MUP: Main cohorts | [15504866](https://pubmed.ncbi.nlm.nih.gov/15504866/) | Retain R by curator decision despite mixed R/I/S and differences between low- and high-level resistance thresholds. MUP: 23 R/10 I/12 S. |
 | MUP | `ileS-2` → R | MUP: Main cohorts | [22252810](https://pubmed.ncbi.nlm.nih.gov/22252810/) | Partial target. Six S carriers share a frameshifted allele also seen in one R carrier; no suppression rule added. MUP: 62 R/0 I/10 S. |
 | MUP | `mupB` → R |  | [22252810](https://pubmed.ncbi.nlm.nih.gov/22252810/) | native and cloning support; target is partial. |
 | PEN | `blaZ` → R | PEN: Main cohorts | [24501024](https://pubmed.ncbi.nlm.nih.gov/24501024/) | active blaZ mechanism supported; intact alleles matter. PEN: 2678 R/1 I/34 S. |
@@ -107,7 +105,6 @@ Source candidates not imported are listed in the [exclusion log](1280-excluded-l
 | TCY | `tetM` → R | TCY: Main cohorts | [10837427](https://pubmed.ncbi.nlm.nih.gov/10837427/) | native TCY-resistant single-gene groups. TCY: 230 R/0 I/6 S. |
 | TCY | `tetO` → R |  | [35633704](https://pubmed.ncbi.nlm.nih.gov/35633704/) | native resistant PCR-positive isolate; allele identity and |
 | TEC | `vanR-A + vanS-A + vanH-A + vanA + vanX-A + vanZ` → R | TEC: Literature controls | [15504853](https://pubmed.ncbi.nlm.nih.gov/15504853/); [32318043](https://pubmed.ncbi.nlm.nih.gov/32318043/); [VRS1 donor MICs](https://www.beiresources.org/ProductInformationSheet/tabid/784/Default.aspx?doc=47815.pdf) | VRS1 TEC MIC32 mg/L supports this context; vanZ necessity is not established. |
-| TEC | `vanZ` → R | TEC: Literature controls |  | Retained by curator decision. VRS1 is co-carriage evidence; standalone sufficiency is not established. |
 | TMP | `dfrA` → R | TMP: Main cohorts | [19546364](https://pubmed.ncbi.nlm.nih.gov/19546364/); [20547176](https://pubmed.ncbi.nlm.nih.gov/20547176/) | S1-DHFR supported; upstream dfrC alias reconciled. |
 | TMP | `dfrB F99I` → R |  | [22491688](https://pubmed.ncbi.nlm.nih.gov/22491688/) | TMP MIC5 mg/L; numbering/standard qualified. |
 | TMP | `dfrB F99S` → R |  | [19383727](https://pubmed.ncbi.nlm.nih.gov/19383727/); [36935372](https://pubmed.ncbi.nlm.nih.gov/36935372/) | S. aureus functional and native genotype evidence. |
@@ -119,40 +116,5 @@ Source candidates not imported are listed in the [exclusion log](1280-excluded-l
 | TMP | `dfrK` → R | TMP: Main cohorts | [20008780](https://pubmed.ncbi.nlm.nih.gov/20008780/) | native plasmid transfer supports TMP resistance. |
 | TOB + GEN + KAN | `aacA-aphD` → R | GEN: Main cohorts; TOB: Main cohorts | [24972115](https://pubmed.ncbi.nlm.nih.gov/24972115/); [24501024](https://pubmed.ncbi.nlm.nih.gov/24501024/) | native resistance association for all three drugs. GEN: 495 R/0 I/43 S; TOB: 114 R/1 I/33 S. |
 | VAN | `vanR-A + vanS-A + vanH-A + vanA + vanX-A` → R | VAN: Literature controls | [24454941](https://pubmed.ncbi.nlm.nih.gov/24454941/); [15504853](https://pubmed.ncbi.nlm.nih.gov/15504853/); [14645850](https://pubmed.ncbi.nlm.nih.gov/14645850/); [VRSA genome collection](https://pmc.ncbi.nlm.nih.gov/articles/PMC3372964/) | Complete minimum core supported by 12 VRSA carriers; gene presence does not prove physical linkage or expression. |
-
-## Retained rules without demonstrated resistance support
-
-| Profile | Phenotype rule in `1280.toml` | Validation support | Literature support | Interpretation |
-|---|---|---|---|---|
-| CIP | `grlA A116E` → R |  |  | Resistance in S. aureus not demonstrated |
-| CIP | `grlA A116V` → R |  |  | Resistance in S. aureus not demonstrated |
-| CIP | `grlB D432H` → R |  |  | Resistance in S. aureus not demonstrated |
-| CIP | `grlB D443E` → R |  |  | Resistance in S. aureus not demonstrated |
-| CIP | `grlB N470D` → R |  |  | Resistance in S. aureus not demonstrated |
-| CIP | `grlB R444S` → R |  |  | Resistance in S. aureus not demonstrated |
-| CIP | `gyrA D73G` → R |  |  | Resistance in S. aureus not demonstrated |
-| CIP | `gyrA E88L` → R |  |  | Resistance in S. aureus not demonstrated |
-| CIP | `gyrA E88R` → R |  |  | Resistance in S. aureus not demonstrated |
-| CIP | `gyrA G82C` → R |  |  | Resistance in S. aureus not demonstrated |
-| CIP | `gyrB D437N` → R |  |  | Resistance in S. aureus not demonstrated |
-| CIP | `gyrB E477D` → R |  |  | Resistance in S. aureus not demonstrated |
-| DAP + TEC + VAN | `rpoB A621E` → R |  |  | Resistance in S. aureus not demonstrated |
-| ERY | `ereA` → R |  |  | Resistance in S. aureus not demonstrated |
-| ERY | `ereB` → R |  |  | Resistance in S. aureus not demonstrated |
-| ERY | `mefA` → R |  |  | Resistance in S. aureus not demonstrated |
-| ERY | `mefE` → R |  |  | Resistance in S. aureus not demonstrated |
-| FUS | `fusA A655P` → R |  |  | Resistance in S. aureus not demonstrated |
-| FUS | `fusA D463G` → R |  |  | Resistance in S. aureus not demonstrated |
-| FUS | `fusA E444V` → R |  |  | Resistance in S. aureus not demonstrated |
-| FUS | `fusA V90A` → R |  |  | Resistance in S. aureus not demonstrated |
-| FUS | `fusD` → R |  |  | Resistance in S. aureus not demonstrated |
-| LNZ | `rplC G139R` → R |  |  | Resistance in S. aureus not demonstrated |
-| LNZ | `rplC M169L` → R |  |  | Resistance in S. aureus not demonstrated |
-| MUP | `ileS-1 F563L` → R |  |  | Resistance in S. aureus not demonstrated |
-| MUP | `ileS-1 G593V` → R |  |  | Resistance in S. aureus not demonstrated |
-| MUP | `ileS-1 H67Q` → R |  |  | Resistance in S. aureus not demonstrated |
-| MUP | `ileS-1 R816C` → R |  |  | Resistance in S. aureus not demonstrated |
-| RIF | `rpoB A477G` → R |  |  | Resistance in S. aureus not demonstrated |
-| RIF | `rpoB S463P` → R |  |  | Resistance in S. aureus not demonstrated |
-
-The second table records retained review decisions transparently; lack of evidence is not a new removal decision. No S or wild-type category rules are included. Detailed prior proposals remain in the [working history](1280-candidates/evidence-review/working-history-20261201/1280-evidence.md).
+| FUS | `fusA V90A` → R |  | [20430787](https://pubmed.ncbi.nlm.nih.gov/20430787/); [original surveillance poster, Table 2](https://www.jmilabs.com/data/posters/ECCMID2010/P929.PDF); [CARD ARO:3003735](https://card.mcmaster.ca/ontology/40390) | One clinical S. aureus carrier in the measured FUS-resistant group (MIC ≥2 mg/L), V90A the sole listed fusA substitution. Clinical association; no isogenic singleton sufficiency claim. Exact isolate MIC not reported in the poster. |
+| RIF | `rpoB S463P` → R |  | [21393177, Table 1](https://academic.oup.com/jac/article-pdf/66/5/997/2352205/dkr059.pdf) | Clinical wound isolate 21, ST30: RIF MIC 8 mg/L, S463P the listed RRDR substitution. Exact patient row verified in the indexed primary table; whole-genome confounders were not excluded. |
