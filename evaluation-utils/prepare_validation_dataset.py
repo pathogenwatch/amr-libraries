@@ -7,6 +7,8 @@ import hashlib
 import json
 from pathlib import Path
 
+from validation_csv import select_column
+
 
 def sha256(path: Path) -> str:
     digest = hashlib.sha256()
@@ -23,7 +25,7 @@ def main() -> int:
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--cohort", required=True, help="Cohort name used in --matches")
     parser.add_argument("--dataset-label", required=True)
-    parser.add_argument("--identifier-column", default="biosample_accession")
+    parser.add_argument("--identifier-column", help="Defaults to sample_accession or biosample_accession")
     parser.add_argument("--match-result-field", default="name")
     parser.add_argument(
         "--nonsusceptible-column",
@@ -39,12 +41,16 @@ def main() -> int:
     by_name = {str(genome[args.match_result_field]): genome for genome in genomes}
 
     with args.phenotypes.open(newline="", encoding="utf-8-sig") as source:
-        rows = list(csv.DictReader(source))
-        source_fields = list(rows[0])
+        reader = csv.DictReader(source)
+        identifier_column = select_column(
+            reader.fieldnames, args.identifier_column, "sample_accession", "biosample_accession"
+        )
+        rows = list(reader)
+        source_fields = reader.fieldnames
 
     matched_rows = []
     for row in rows:
-        genome = by_name.get(row[args.identifier_column])
+        genome = by_name.get(row[identifier_column])
         if genome is None:
             continue
         matched_rows.append(
@@ -91,7 +97,7 @@ def main() -> int:
             {
                 "dataset": args.dataset_label,
                 "cohort": args.cohort,
-                "identifier_column": args.identifier_column,
+                "identifier_column": identifier_column,
                 "expected_fasta_count": len(matched_rows),
                 "relevant_nonsusceptible_count": nonsusceptible,
                 "excluded_missing_pathogenwatch_count": len(rows) - len(matched_rows),

@@ -8,6 +8,8 @@ import csv
 import json
 from pathlib import Path
 
+from validation_csv import select_column
+
 
 def endpoint(value: str) -> tuple[str, str, str]:
     fields = value.split(":", 2)
@@ -24,8 +26,8 @@ def main() -> int:
     parser.add_argument("--results", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--summary", type=Path, required=True)
-    parser.add_argument("--identifier-column", default="isolate")
-    parser.add_argument("--result-pattern", default="{id}_amrsearch.jsn")
+    parser.add_argument("--identifier-column", help="Defaults to isolate, sample_accession, or biosample_accession")
+    parser.add_argument("--result-pattern", help="Defaults to {id}_paarsnp.jsn or {id}_amrsearch.jsn")
     parser.add_argument(
         "--endpoint",
         action="append",
@@ -36,22 +38,37 @@ def main() -> int:
     args = parser.parse_args()
 
     with args.expected.open(newline="", encoding="utf-8-sig") as handle:
-        expected_rows = list(csv.DictReader(handle))
+        reader = csv.DictReader(handle)
+        identifier_column = select_column(
+            reader.fieldnames, args.identifier_column, "isolate", "sample_accession", "biosample_accession"
+        )
+        expected_rows = list(reader)
     comparisons = []
     for expected in expected_rows:
-        identifier = expected.get(args.identifier_column, "")
+        observed = [
+            (label, state, profile_key)
+            for label, column, profile_key in args.endpoint
+            if (state := (expected.get(column) or "").strip().upper()) in {"S", "I", "R"}
+        ]
+        if not observed:
+            continue
+        identifier = expected.get(identifier_column, "")
         if not identifier:
-            raise ValueError(f"Missing {args.identifier_column!r} in expected table")
-        result_path = args.results / args.result_pattern.format(id=identifier)
+            raise ValueError(f"Missing {identifier_column!r} in expected table")
+        if args.result_pattern:
+            result_path = args.results / args.result_pattern.format(id=identifier)
+        else:
+            result_path = args.results / f"{identifier}_paarsnp.jsn"
+            if not result_path.is_file():
+                result_path = args.results / f"{identifier}_amrsearch.jsn"
         result = json.loads(result_path.read_text(encoding="utf-8"))
         profiles = {item["agent"]["key"]: item for item in result["resistanceProfile"]}
-        for label, phenotype_column, profile_key in args.endpoint:
-            expected_state = (expected.get(phenotype_column) or "").strip().upper()
-            if not expected_state:
-                continue
+        for label, expected_state, profile_key in observed:
             profile = profiles[profile_key]
             raw_state = profile["state"]
-            predicted_state = "S" if raw_state == "NOT_FOUND" else raw_state[0]
+            predicted_state = {
+                "NOT_FOUND": "S", "SUSCEPTIBLE": "S", "INTERMEDIATE": "I", "RESISTANT": "R",
+            }.get(raw_state, "?")
             determinants = profile.get("determinants", {})
             acquired = [item["gene"] for item in determinants.get("acquired", [])]
             variants = [
@@ -84,7 +101,7 @@ def main() -> int:
         "",
         f"Evaluated phenotype comparisons: {len(comparisons)}; agreements: {agreements}; discrepancies: {len(comparisons) - agreements}.",
         "",
-        "| Identifier | Endpoint | Expected | Predicted | Determinants | Agreement |",
+        "| Identifier | Antimicrobial | Expected | Predicted | Determinants | Agreement |",
         "| --- | --- | --- | --- | --- | --- |",
     ]
     for row in comparisons:

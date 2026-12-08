@@ -14,6 +14,8 @@ import re
 from collections import Counter
 from pathlib import Path
 
+from validation_csv import select_column
+
 
 SIR = {"S", "I", "R"}
 ERROR_CATEGORIES = {
@@ -53,14 +55,14 @@ def parse_args() -> argparse.Namespace:
         metavar="LABEL:PHENOTYPE_COLUMN:AMRSEARCH_PROFILE",
         help="Repeat for every phenotype comparison to make",
     )
-    parser.add_argument("--identifier-column", default="biosample_accession")
+    parser.add_argument("--identifier-column", help="Defaults to sample_accession or biosample_accession")
     parser.add_argument("--label-column", default="isolate")
     parser.add_argument(
         "--result-identifier-regex",
         required=True,
         help="Regex with named group 'id' that extracts the table identifier from a result filename",
     )
-    parser.add_argument("--result-glob", default="*_amrsearch.jsn")
+    parser.add_argument("--result-glob", help="Defaults to *_paarsnp.jsn or *_amrsearch.jsn")
     parser.add_argument(
         "--state",
         action="append",
@@ -87,9 +89,11 @@ def category(expected: str, predicted: str) -> str:
     return ""
 
 
-def load_expected(path: Path, identifier_column: str) -> dict[str, dict[str, str]]:
+def load_expected(path: Path, identifier_column: str | None) -> dict[str, dict[str, str]]:
     with path.open(newline="", encoding="utf-8-sig") as handle:
-        rows = list(csv.DictReader(handle))
+        reader = csv.DictReader(handle)
+        identifier_column = select_column(reader.fieldnames, identifier_column, "sample_accession", "biosample_accession")
+        rows = list(reader)
     identifiers = [row.get(identifier_column, "") for row in rows]
     if not all(identifiers):
         raise ValueError(f"Missing {identifier_column!r} in expected phenotype table")
@@ -99,11 +103,15 @@ def load_expected(path: Path, identifier_column: str) -> dict[str, dict[str, str
 
 
 def load_results(
-    directory: Path, result_glob: str, identifier_pattern: re.Pattern[str]
+    directory: Path, result_glob: str | None, identifier_pattern: re.Pattern[str]
 ) -> tuple[dict[str, tuple[Path, dict]], list[str]]:
     results: dict[str, tuple[Path, dict]] = {}
     errors: list[str] = []
-    for result_path in sorted(directory.glob(result_glob)):
+    if result_glob:
+        paths = sorted(directory.glob(result_glob))
+    else:
+        paths = sorted(directory.glob("*_paarsnp.jsn")) or sorted(directory.glob("*_amrsearch.jsn"))
+    for result_path in paths:
         match = identifier_pattern.search(result_path.name)
         if match is None or "id" not in match.groupdict():
             errors.append(f"No named identifier match in {result_path.name}")
@@ -249,7 +257,7 @@ def main() -> None:
         f"- Result files: {len(results):,}", f"- Matched genomes: {len(set(expected) & set(results)):,}",
         f"- Missing results: {len(missing):,}", f"- Unexpected results: {len(unexpected):,}",
         f"- Result-file errors: {len(result_errors):,}", "",
-        "| Endpoint | Comparisons | Agreements | Discordances |",
+        "| Antimicrobial | Comparisons | Agreements | Discordances |",
         "| --- | ---: | ---: | ---: |",
     ]
     for label, item in endpoint_summary.items():

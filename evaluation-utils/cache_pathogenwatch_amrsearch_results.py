@@ -22,6 +22,8 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+from validation_csv import select_column
+
 
 API_BASE = "https://pathogen.watch"
 S3_BUCKET = "s3://analyses.pathogen.watch"
@@ -38,24 +40,31 @@ def api_checksum(api_base: str, uuid: str, api_key: str) -> str:
     return checksum
 
 
-def load_rows(path: Path, uuid_column: str, expected_count: int | None) -> list[dict[str, str]]:
-    with path.open(newline="") as handle:
-        rows = list(csv.DictReader(handle))
+def load_rows(
+    path: Path, uuid_column: str | None, expected_count: int | None
+) -> tuple[list[dict[str, str]], str, int]:
+    with path.open(newline="", encoding="utf-8-sig") as handle:
+        reader = csv.DictReader(handle)
+        uuid_column = select_column(reader.fieldnames, uuid_column, "pathogenwatch_uuid", "catalogue_uuid")
+        all_rows = list(reader)
+    rows = [row for row in all_rows if row[uuid_column]]
     unique_uuids = {row[uuid_column] for row in rows}
     if len(rows) != len(unique_uuids):
         raise RuntimeError("Expected one row per unique Pathogenwatch genome UUID")
     if expected_count is not None and len(rows) != expected_count:
         raise RuntimeError(f"Expected exactly {expected_count:,} genomes, found {len(rows):,}")
-    return rows
+    return rows, uuid_column, len(all_rows) - len(rows)
 
 
 def load_checksums(path: Path, uuid_column: str) -> dict[str, str]:
     if not path.exists():
         return {}
     with path.open(newline="") as handle:
+        reader = csv.DictReader(handle)
+        column = select_column(reader.fieldnames, None, uuid_column, "pathogenwatch_uuid", "catalogue_uuid")
         return {
-            row[uuid_column]: row["checksum"]
-            for row in csv.DictReader(handle)
+            row[column]: row["checksum"]
+            for row in reader
         }
 
 
@@ -78,13 +87,13 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--source", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--uuid-column", default="catalogue_uuid")
+    parser.add_argument("--uuid-column", help="Defaults to pathogenwatch_uuid or catalogue_uuid")
     parser.add_argument("--api-key", default=os.environ.get("PW_API_KEY"))
     parser.add_argument("--limit", type=int, help="Process at most this many unresolved genomes")
     parser.add_argument(
         "--expected-count",
         type=int,
-        help="Fail unless source contains this many unique genomes",
+        help="Fail unless source contains this many unique, nonblank Pathogenwatch UUIDs",
     )
     parser.add_argument("--api-base", default=API_BASE)
     parser.add_argument(
@@ -96,33 +105,35 @@ def main() -> int:
     if not args.api_key:
         parser.error("Set PW_API_KEY or pass --api-key")
 
-    rows = load_rows(args.source, args.uuid_column, args.expected_count)
+    rows, uuid_column, missing_uuid_count = load_rows(args.source, args.uuid_column, args.expected_count)
+    if missing_uuid_count:
+        print(f"Skipping {missing_uuid_count:,} rows without a Pathogenwatch UUID", file=sys.stderr)
     args.output.mkdir(parents=True, exist_ok=True)
     s3_prefix = f"{S3_BUCKET}/{args.analysis_job}"
     results_dir = args.output / "results"
     results_dir.mkdir(exist_ok=True)
     checksums_path = args.output / "checksums.csv"
-    checksums = load_checksums(checksums_path, args.uuid_column)
+    checksums = load_checksums(checksums_path, uuid_column)
 
-    unresolved = [row for row in rows if row[args.uuid_column] not in checksums]
+    unresolved = [row for row in rows if row[uuid_column] not in checksums]
     if args.limit is not None:
         unresolved = unresolved[:args.limit]
     for index, row in enumerate(unresolved, start=1):
         started = time.monotonic()
-        uuid = row[args.uuid_column]
+        uuid = row[uuid_column]
         try:
             checksums[uuid] = api_checksum(args.api_base, uuid, args.api_key)
         except urllib.error.HTTPError as error:
             detail = error.read().decode("utf-8", errors="replace")[:300]
             raise RuntimeError(f"Checksum lookup failed for {uuid}: HTTP {error.code}: {detail}") from error
-        write_checksums(checksums_path, rows, checksums, args.uuid_column)
+        write_checksums(checksums_path, rows, checksums, uuid_column)
         if index % 25 == 0 or index == len(unresolved):
             print(f"resolved {len(checksums)}/{len(rows)} checksums", flush=True)
         time.sleep(max(0, 1 - (time.monotonic() - started)))
 
     downloaded = 0
     for row in rows:
-        checksum = checksums.get(row[args.uuid_column])
+        checksum = checksums.get(row[uuid_column])
         if checksum is None:
             continue
         destination = results_dir / f"{checksum}.json.gz"
@@ -137,6 +148,7 @@ def main() -> int:
 
     manifest = {
         "genome_count": len(rows),
+        "missing_uuid_count": missing_uuid_count,
         "resolved_checksum_count": len(checksums),
         "analysis_job": args.analysis_job,
         "source": s3_prefix + "/{checksum}",

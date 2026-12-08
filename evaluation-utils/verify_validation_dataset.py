@@ -8,6 +8,8 @@ import json
 import re
 from pathlib import Path
 
+from validation_csv import select_column
+
 
 def sha256(path: Path) -> str:
     digest = hashlib.sha256()
@@ -30,7 +32,9 @@ def main() -> int:
         default="fasta",
         help="Name of the extracted FASTA directory within dataset_dir",
     )
-    parser.add_argument("--identifier-column", default="biosample_accession")
+    parser.add_argument(
+        "--identifier-column", help="Defaults to the manifest column, sample_accession, or biosample_accession"
+    )
     parser.add_argument(
         "--fasta-identifier-regex",
         required=True,
@@ -43,9 +47,14 @@ def main() -> int:
     archive_path = args.dataset_dir / args.archive_name
     fasta_dir = args.dataset_dir / args.fasta_dir_name
 
-    with phenotype_path.open(newline="", encoding="utf-8") as handle:
-        expected_rows = list(csv.DictReader(handle))
-    expected_identifiers = {row[args.identifier_column] for row in expected_rows}
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    with phenotype_path.open(newline="", encoding="utf-8-sig") as handle:
+        reader = csv.DictReader(handle)
+        identifier_column = select_column(
+            reader.fieldnames, args.identifier_column or manifest.get("identifier_column"),
+            "sample_accession", "biosample_accession",
+        )
+        expected_identifiers = {row[identifier_column] for row in reader}
 
     fasta_paths = sorted(fasta_dir.glob("*.fasta"))
     identifier_pattern = re.compile(args.fasta_identifier_regex)
@@ -73,7 +82,6 @@ def main() -> int:
     }
     failures = {key: value for key, value in failures.items() if value}
 
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     manifest.update(
         {
             "observed_fasta_count": len(fasta_paths),

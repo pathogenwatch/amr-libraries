@@ -26,6 +26,27 @@ Use a distinct release-artifact directory for every run. Preserve the source
 phenotypes, match report, candidate-library checksum, FASTA/archive checksums,
 raw AMRSearch JSON, commands, and generated reports.
 
+## Use a published phenotype CSV
+
+Pass `1313-evaluation-phenotypes.csv` or `1280-evaluation-phenotypes.csv`
+directly to `compare_prediction_results.py --expected`. The utilities use
+`sample_accession` when present and also recognise the older
+`biosample_accession` header. Comparison commands use Paarsnp result
+filenames by default and fall back to the older AMRSearch filenames. Always
+match the result filenames to the identifier column you select.
+
+Use one `--endpoint LABEL:PHENOTYPE_COLUMN:PROFILE` mapping for each
+antimicrobial. For 1313, map LVX, MFX and the supplementary FLQ controls
+separately to the `FLQ` profile. For 1280, map FOX and OXA separately to
+`MET` using `--endpoint FOX:FOX:MET --endpoint OXA:OXA:MET`. Blank phenotype
+cells are skipped. Predictions such as inducible clindamycin are reported
+as unknown and remain outside the S/I/R cells.
+
+The targeted comparison can read the combined 1313 CSV with the FLQ and KAN
+mappings shown below. Victoria rows have no phenotype in those two columns
+and are skipped before looking up result files. The targeted command uses
+the `isolate` column by default when present.
+
 ## General workflow
 
 ### 1. Match and prepare a cohort
@@ -74,7 +95,7 @@ library/database checksum and invocation beside the raw JSON.
 
 ### 3. Produce full-cohort comparison data
 
-Map phenotype columns to AMRSearch profile keys using repeated `--endpoint`
+Map antimicrobial columns to AMRSearch profile keys using repeated `--endpoint`
 arguments in the form `LABEL:PHENOTYPE_COLUMN:AMRSEARCH_PROFILE`.
 
 ```sh
@@ -107,9 +128,8 @@ python3 evaluation-utils/list_untested_rules.py \
 
 ### 4. Compare a targeted control panel
 
-For a small, literature-derived or reference panel, use the same endpoint
-syntax with `compare_targeted_validation.py`. Its default result names are
-`{id}_amrsearch.jsn`.
+For a small, literature-derived or reference panel, use the same mapping
+syntax with `compare_targeted_validation.py`.
 
 ```sh
 python3 evaluation-utils/compare_targeted_validation.py \
@@ -135,8 +155,10 @@ python3 evaluation-utils/cache_pathogenwatch_amrsearch_results.py \
   --output release-artifacts/deployed-baseline
 ```
 
-Use `--limit` for a connectivity check and `--expected-count` when cohort size
-should itself be verified.
+The cache commands recognise `pathogenwatch_uuid` in the release CSVs and
+`catalogue_uuid` in prepared inputs. They report and skip rows without a UUID.
+Use `--limit` for a connectivity check and `--expected-count` to verify the
+number of genomes with a UUID. This is 7,943 of the 7,951 rows for 1280.
 
 ## Runnable *Streptococcus pneumoniae* 1313 example
 
