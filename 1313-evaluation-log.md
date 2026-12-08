@@ -18,9 +18,10 @@ matrix are the reference phenotype and columns are the Paarsnp prediction.
 
 ## Data availability
 
-- CSV files containing phenotypes are in [1313-evaluation-phenotypes](./1313-evaluation-phenotypes).
+- The [phenotype CSV](./1313-evaluation-phenotypes.csv) contains one row per benchmark genome, with a cohort
+  column for the Victoria set and the supplementary controls. Blank cells indicate that no phenotype was used.
 - FASTA files can be downloaded from the corresponding Pathogenwatch collections by clicking on the name of the test
-  set.
+  set. The CSV also lists assembly download URLs. Pathogenwatch downloads require sign-in.
 - Code for running validations and generating tables are in [evaluation-utils](./evaluation-utils).
 
 ## Release comparison summary

@@ -1,6 +1,6 @@
 # *S. aureus* AMR library 1280 evaluation log
 
-Updated: 2026-12-02
+Updated: 2026-12-03
 Release version: `0.0.24`
 Baseline version: `0.0.23`
 
@@ -12,21 +12,36 @@ The original library was evaluated, along with candidate genes and SNPs from AMR
 
 ## Test sets
 
-| Test set            | Genome source / URL                                                               | Phenotype data and purpose                                                                           | Citation                                                 |
-|---------------------|-----------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------|----------------------------------------------------------|
-| CABBAGE 2026-07     | 7,353 retained genomes; NCBI assemblies / AllTheBacteria                          | Public original AST categories; main benchmark                                                       | [CABBAGE](https://www.ebi.ac.uk/amr/)                    |
-| Cambridge 2020      | 777 retained AllTheBacteria assemblies; subset of CABBAGE                         | Original disk AST; retained once in pooled counts                                                    | [Kumar et al.](https://doi.org/10.1093/jac/dkz570)       |
-| Saudi Arabia 2025   | 581 retained NCBI / AllTheBacteria assemblies                                     | Authors' VITEK categories; complementary collection                                                  | [Alarawi et al.](https://doi.org/10.1099/mgen.0.001540)  |
-| Literature controls | 17 new genomes plus three existing DAP genomes; published FASTAs / AllTheBacteria | 21 added comparisons: 12 VAN, one TEC, three LNZ, one PEN, one TMP, three DAP; all R, all concordant | [VRSA](https://pmc.ncbi.nlm.nih.gov/articles/PMC3372964/); [LGA251](https://pmc.ncbi.nlm.nih.gov/articles/PMC3829197/); [R38](https://pmc.ncbi.nlm.nih.gov/articles/PMC10154128/); [DAP](https://doi.org/10.3389/fmicb.2021.639660); [LNZ](https://doi.org/10.1093/jacamr/dlaf108) |
+| Test set            | Genome source / URL                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Phenotype data and purpose                                                                           | Citation                                                                                                                                                                                                                                                                           |
+|---------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| CABBAGE 2026-07     | [Part 1](https://pathogen.watch/collections/wrASGVzRxMvsdURsHu1ro5-s-aureus-amr-benchmark-1280-0024-cabbage-july-2026-1-of-3) (2,450 genomes), [Part 2](https://pathogen.watch/collections/pbY37emBSCnPTJqDkRkAL5-s-aureus-amr-benchmark-1280-0024-cabbage-july-2026-2-of-3) (2,449 genomes), [Part 3](https://pathogen.watch/collections/qnrjiQjGFAZgJMVvhUR2oY-s-aureus-amr-benchmark-1280-0024-cabbage-july-2026-3-of-3) (2,449 genomes). 7,353 benchmark genomes from NCBI assemblies and AllTheBacteria. | Public original AST categories; main benchmark                                                       | [CABBAGE](https://www.ebi.ac.uk/amr/)                                                                                                                                                                                                                                              |
+| Cambridge 2020      | [Cambridge 2020 on Pathogenwatch](https://pathogen.watch/collections/3TTdgHaGkeS38iWAURcor7-s-aureus-amr-benchmark-1280-0024-cambridge-2020). 777 retained AllTheBacteria assemblies; subset of CABBAGE.                                                                                                                                                                                                                                                                                                      | Original disk AST; retained once in pooled counts                                                    | [Kumar et al.](https://doi.org/10.1093/jac/dkz570)                                                                                                                                                                                                                                 |
+| Saudi Arabia 2025   | [Saudi Arabia 2025 on Pathogenwatch](https://pathogen.watch/collections/wbUKNbKNjF9z4BRR1zRbLA-s-aureus-amr-benchmark-1280-0024-saudi-arabia-2025). 581 retained NCBI / AllTheBacteria assemblies.                                                                                                                                                                                                                                                                                                            | Authors' VITEK categories; complementary collection                                                  | [Alarawi et al.](https://doi.org/10.1099/mgen.0.001540)                                                                                                                                                                                                                            |
+| Literature controls | [Literature controls on Pathogenwatch](https://pathogen.watch/collections/h3Q3Cwd7pYPDP8vaamCmma-s-aureus-amr-benchmark-1280-0024-literature-controls). 17 new genomes plus three existing DAP genomes; published FASTAs / AllTheBacteria.                                                                                                                                                                                                                                                                    | 21 added comparisons: 12 VAN, one TEC, three LNZ, one PEN, one TMP, three DAP; all R, all concordant | [VRSA](https://pmc.ncbi.nlm.nih.gov/articles/PMC3372964/); [LGA251](https://pmc.ncbi.nlm.nih.gov/articles/PMC3829197/); [R38](https://pmc.ncbi.nlm.nih.gov/articles/PMC10154128/); [DAP](https://doi.org/10.3389/fmicb.2021.639660); [LNZ](https://doi.org/10.1093/jacamr/dlaf108) |
 
 - Assemblies with metric flags or conflicting original annotations are excluded.
 - We also identified an import error into CABBAGE for genomes from Castro *et al* (2020), so these genomes were also
   excluded.
+- Pathogenwatch species assignments excluded 8 benchmark assemblies from the public *S. aureus* collections (5 CABBAGE
+  and 3 Saudi Arabia). Pathogenwatch assigned these assemblies to *Acinetobacter baumannii* (SAMN38637788; confirmed by MLST),
+  *Mammaliicoccus sciuri* (SAMN02391337), *Staphylococcus argenteus* (SAMEA114860321, SAMEA114860491, SAMEA114860752,
+  SAMN26198723), *Staphylococcus haemolyticus* (SAMEA2041213, SAMN30236620).
 - Original categories are retained without silently reinterpreting historical MICs.
+- The Pathogenwatch API capped collections at 3,000 genomes, so the CABBAGE genomes are split into three collections by
+  sample accession.
 - INDUCIBLE CLI predictions were not validated . KAN has no
   paired AST; DOX and SXT have profile entries but no implemented mechanisms.
 
 ## Data availability
+
+- The [phenotype CSV](./1280-evaluation-phenotypes.csv) contains one row per
+  benchmark genome and the S/I/R categories used in the comparisons. A blank
+  cell means no phenotype was used for that genome and antimicrobial.
+- FASTA files can be downloaded from the Pathogenwatch collections in
+  [Test sets](#test-sets). The CSV also lists source assembly URLs, including
+  for the eight genomes outside the public collections.
+
+## Benchmark methods
 
 The benchmark comprises **7,951 genomes and 50,181 sample–antimicrobial comparisons**.
 Of the 104 final mechanisms, 66 had matched phenotype observations and 38 had none.
