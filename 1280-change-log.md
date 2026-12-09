@@ -3,7 +3,7 @@
 Updated: 2026-12-02
 
 This log records the December 2026 update of `1280.toml`:
-138 original mechanisms → **104 final mechanisms**, 45 → 44 reference targets,
+138 original mechanisms → **104 final mechanisms**, 45 → 42 reference targets,
 and 19 → 21 profile drugs. Sixteen combination mechanisms were added and
 50 standalone mechanisms removed or replaced. AMRFinderPlus and ResFinder
 supplied candidates; CARD and primary literature informed interpretation. Rules were
@@ -28,8 +28,8 @@ also checked against genome+phenotype data where possible.
 |---|---|---|
 | `vanR-A`, `vanS-A`, `vanH-A`, `vanX-A` | AMRFinderPlus references, matched to native VRS1 plasmid [AE017171.1](https://www.ncbi.nlm.nih.gov/nuccore/AE017171.1) | Complete the functional van operon around existing `vanA`. Each new target requires 100% reference coverage and 80% identity. RefSeq proteins: vanR-A WP_001280781.1, vanS-A WP_002305818.1, vanH-A WP_001059542.1 and vanX-A WP_000402347.1. |
 
-Other existing reference sequences and thresholds are unchanged, apart from
-the `erm33` trailing-base correction. Unused legacy reference targets remain.
+Removed the unused `gyrB` and `rplD` reference sequences after their last
+standalone rules were removed.
 
 ## New or changed phenotype rules
 

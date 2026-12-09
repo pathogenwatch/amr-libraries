@@ -5,6 +5,18 @@ genome assemblies and measured antimicrobial susceptibility phenotypes. Use
 the [evaluation utilities](../evaluation-utils/README.md) for input matching,
 verification and comparison. Build the libraries and run AMRSearch separately.
 
+## Check reference usage
+
+After the final rule edits, collect every reference name used by a retained
+mechanism, including gene names in variant records and phenotype modifiers.
+Remove entries from `genes` that this check finds unused. For shared libraries,
+check the rules of inheriting libraries before removing a reference.
+
+Build the cleaned library and confirm that the retained rules resolve to the
+intended references, modifiers and antimicrobial keys. Check that the cleanup
+preserves the intended mechanism list. Record removed references in the change
+log and update any reference counts in the release documentation.
+
 ## Prepare the benchmark
 
 1. Look for large collections with accessible assemblies and isolate-level

@@ -42,6 +42,7 @@ See the [expert-curated change log](../666-change-log.md) and
 [evidence table](../666-evidence.md) for examples of reference corrections,
 graded effects and explicit combinations.
 
-Finish with the [validation workflow](validation.md) where suitable data exist.
+Finish with the [reference usage check](validation.md#check-reference-usage) and
+use the [validation workflow](validation.md) where suitable data exist.
 Distinguish literature support, expert review and local phenotype validation in
 the evidence table.

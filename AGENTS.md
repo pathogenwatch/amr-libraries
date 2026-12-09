@@ -32,6 +32,9 @@ curated-source route when there is a suitable species-specific source or expert
 review. Use the public-resource route when the work starts from broader catalogues.
 Record the chosen route and versioned source inputs.
 
+After editing rules, [remove unused reference sequences](agents_docs/validation.md#check-reference-usage)
+before the final build. Count references used by modifiers as well as rule members.
+
 ## Validation
 
 Use measured susceptibility data paired with existing FASTA assemblies. Build

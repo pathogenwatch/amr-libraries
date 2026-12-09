@@ -1,7 +1,7 @@
 # *S. aureus* AMR library evidence
 
 Updated: 2026-12-02
-Applies to: final reviewed `1280.toml` (104 mechanisms, 44 reference targets).
+Applies to: final reviewed `1280.toml` (104 mechanisms, 42 reference targets).
 
 Validation support names test sets with relevant measured phenotypes. Main
 cohorts comprise CABBAGE, its Cambridge subset and Saudi Arabia; literature

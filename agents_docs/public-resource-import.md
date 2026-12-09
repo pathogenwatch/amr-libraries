@@ -79,9 +79,8 @@ counts and report generation. Use those outputs to assemble a reviewable proposa
 Have a curator resolve uncertain evidence, dependencies, phenotype tiers and
 legacy-rule changes before release.
 
-Apply accepted changes to TOML, then build the library and verify that rules
-resolve to the intended references, modifiers and antimicrobial keys. Keep
-references used by supported combinations when removing standalone rules.
+Apply accepted changes to TOML and run the
+[reference usage check](validation.md#check-reference-usage).
 
 Record retained rules in the evidence log, with literature support and local
 phenotype support in separate columns. Put additions, corrections and removed
