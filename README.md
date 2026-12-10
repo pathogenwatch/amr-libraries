@@ -1,3 +1,5 @@
+> **This repository has moved to GitLab.** Development continues at [cgps/pathogenwatch/analyses/amr-libraries](https://gitlab.com/cgps/pathogenwatch/analyses/amr-libraries). The public copy is available at [pathogenwatch-oss/amr-libraries](https://github.com/pathogenwatch-oss/amr-libraries).
+
 # Pathogenwatch AMR Libraries
 ## About
 The antimicrobial resistance libraries used by Pathogenwatch are provided for public use here. 
